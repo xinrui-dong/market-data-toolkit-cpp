@@ -20,9 +20,9 @@ The [CI workflow](https://github.com/xinrui-dong/market-data-toolkit-cpp/actions
 runs the following checks on Ubuntu, macOS and Windows. On Windows the build,
 CTest, benchmark and documentation targets run inside the step named
 `Run the complete Windows verification script`. Use the workflow run for
-the exact commit under review. Test source links point to the frozen
-homework tag because the program and test sources are the same in this
-final project revision.
+the exact commit under review. Application and data-processing test links
+point to the frozen homework tag. Documentation verification is maintained
+separately for the final project.
 
 | CI key | Check |
 | --- | --- |
@@ -30,7 +30,7 @@ final project revision.
 | CTest | Run discovered doctest cases plus command-line, reference-data, benchmark-validator and documentation-validator checks. CTest treats an empty test set as an error. |
 | ECB | Run `Check the real EUR/USD example` separately. The same calculation is also covered by `real_market_example` in CTest. |
 | Bench | Run `run_benchmarks` and validate the resulting JSON. |
-| Docs | Run `docs` to generate Doxygen HTML and check local links and anchors. The main-branch Pages job publishes after all three platform jobs pass. |
+| Docs | Run `docs` to generate Doxygen HTML and check local links, anchors and embedded assets. The main-branch Pages job publishes after all three platform jobs pass. |
 
 The benchmark calibration minimum is 0.20 seconds on Windows and 0.02
 seconds elsewhere. Windows CI recorded a zero CPU time in a short repetition.
@@ -57,7 +57,7 @@ still rejects zero or malformed timings.
 | NFR-03 | The default rolling SMA takes `O(N)` total work and `O(W)` extra queue space. Compare it with direct recomputation on identical workloads. | [Complexity argument and timing scope](algorithms.md) and [benchmark implementation](https://github.com/xinrui-dong/market-data-toolkit-cpp/blob/v0.3.4/benchmarks/benchmark_core.cpp). Complexity follows from the queue operations. The benchmark measures the comparison on sampled workloads. | Bench |
 | NFR-04 | Run both methods on 42 configured workloads with three raw repetitions per workload by default. Reject missing, duplicate, zero or malformed measurements. | `benchmark_json_validation` and the [actual benchmark-output validator](https://github.com/xinrui-dong/market-data-toolkit-cpp/blob/v0.3.4/cmake/check_benchmark.cmake). Valid output includes 126 raw records plus aggregate rows. | CTest, Bench |
 | NFR-05 | A clean checkout builds and runs on Linux, macOS and Windows with the documented toolchains. Verify pinned dependency archives before the build uses them. | [CMake dependency declarations](https://github.com/xinrui-dong/market-data-toolkit-cpp/blob/v0.3.4/CMakeLists.txt#L30-L81), [platform commands](platforms.md) and the three Release build logs. | Build, CTest |
-| NFR-06 | Generate browsable API documentation. A missing local file or anchor must fail document verification. | `documentation_link_validation`, [checker regression tests](https://github.com/xinrui-dong/market-data-toolkit-cpp/blob/v0.3.4/tests/test_docs_validation.py#L44-L71) and generated HTML verification from the `docs` target. | CTest, Docs |
+| NFR-06 | Generate browsable API documentation. Missing local files, HTML anchors and files referenced by embedded objects must fail verification. | `documentation_link_validation` and generated HTML verification from the `docs` target. The [SVG validation task](documentation-validation-change.md) gives the regression cases and expected exit statuses. | CTest, Docs |
 
 The [project overview](final-project.md) explains how changes were reviewed
 using these checks. A shorter benchmark time is useful for comparing the

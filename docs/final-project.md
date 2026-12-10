@@ -5,15 +5,17 @@ of one asset or exchange-rate series. It checks the source data before computing
 price changes and a trailing average. The output keeps the observation date
 beside each result so an analyst can trace it back to the input row.
 
-For review, start with the [requirements and test matrix](technical-specification.md),
-then follow the [data flow](data-flow.md) and the
-[file output decision record](adr/0001-csv-file-replacement.md).
+For review, start with the [requirements and test matrix](technical-specification.md).
+The [SVG validation task](documentation-validation-change.md) gives a
+concrete example of specifying a change before implementation. The
+[engineering retrospective](engineering-retrospective.md) traces that
+change and a Windows CI failure from discovery to verification.
 
 | Course criterion | Where to find the evidence |
 | --- | --- |
 | Requirements analysis (5 points) | [Functional and technical requirements](technical-specification.md), with acceptance criteria, named checks and CI steps. |
 | Software architecture (5 points) | [Data flow and module boundaries](data-flow.md), the [alternative SMA designs](algorithms.md) and the [file output decision](adr/0001-csv-file-replacement.md). |
-| Software engineering practice (20 points) | Task specification and verification below, [build and test across platforms](platforms.md), and [Actions runs for the review commit](https://github.com/xinrui-dong/market-data-toolkit-cpp/actions/workflows/ci.yml). |
+| Software engineering practice (20 points) | [Task and acceptance criteria](documentation-validation-change.md), [review evidence](engineering-retrospective.md), [platform verification](platforms.md) and the [CI workflow](https://github.com/xinrui-dong/market-data-toolkit-cpp/actions/workflows/ci.yml). |
 | C++ implementation (20 points) | Reproduction commands below, the [usage guide](usage.md) and the [ECB example checked against Python Decimal](market-example.md). |
 
 ## Requirements
@@ -115,6 +117,9 @@ ctest --test-dir build -C Release --output-on-failure --no-tests=error
 ./build/bin/market_data --input data/sample_prices.csv --window 3 --output build/analysis.csv
 ~~~
 
-The [platform guide](platforms.md) gives the equivalent Windows commands. The
-[v0.3.4 CI run](https://github.com/xinrui-dong/market-data-toolkit-cpp/actions/runs/39160715734)
-records build, test, benchmark and documentation results for the released code.
+The [platform guide](platforms.md) gives the equivalent Windows commands.
+The [final-project baseline run for `90929c9`](https://github.com/xinrui-dong/market-data-toolkit-cpp/actions/runs/48571787216)
+records three successful platform jobs and the documentation deployment.
+For a revision, open its commit checks for the corresponding run.
+The [original homework run](https://github.com/xinrui-dong/market-data-toolkit-cpp/actions/runs/39160715734)
+belongs to the separate `v0.3.4` release.

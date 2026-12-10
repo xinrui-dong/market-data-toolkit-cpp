@@ -1,6 +1,6 @@
 # Verify SVG assets in generated documentation
 
-- **Requirement** [NFR-06](technical-specification.md#technical-requirements)
+- **Requirement** NFR-06 in the [technical specification](technical-specification.md)
 - **Reported** 2026-12-10
 - **Baseline** [Ubuntu Doxygen artifact for commit 90929c9](https://github.com/xinrui-dong/market-data-toolkit-cpp/actions/runs/48571787216)
 

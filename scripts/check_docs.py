@@ -22,7 +22,7 @@ class HtmlPage(HTMLParser):
                 continue
             if attribute == "id" or (tag == "a" and attribute == "name"):
                 self.anchors.add(value)
-            if attribute in ("href", "src"):
+            if attribute in ("href", "src") or (tag == "object" and attribute == "data"):
                 self.references.append((self.getpos()[0], attribute, value))
 
 

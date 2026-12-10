@@ -6,7 +6,9 @@ A C++17 command-line tool for validating a historical close-price CSV, calculati
 
 The [final project overview](docs/final-project.md) covers the requirements,
 architecture, engineering practices, and a reproducible example. It also
-explains how tasks were given to Codex and how its changes were checked.
+links to the [SVG validation task](docs/documentation-validation-change.md)
+and the [engineering retrospective](docs/engineering-retrospective.md),
+which show how acceptance criteria and tests were used to review changes.
 The [technical specification](docs/technical-specification.md) maps each
 requirement to tests and CI. The [data flow](docs/data-flow.md) and
 [file output decision record](docs/adr/0001-csv-file-replacement.md) show how
