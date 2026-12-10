@@ -7,6 +7,10 @@ A C++17 command-line tool for validating a historical close-price CSV, calculati
 The [final project overview](docs/final-project.md) covers the requirements,
 architecture, engineering practices, and a reproducible example. It also
 explains how tasks were given to Codex and how its changes were checked.
+The [technical specification](docs/technical-specification.md) maps each
+requirement to tests and CI. The [data flow](docs/data-flow.md) and
+[file output decision record](docs/adr/0001-csv-file-replacement.md) show how
+the program handles accepted input and failed writes.
 
 **Homework submission:** [one-page acceptance index](docs/acceptance-index.md) · [fixed version v0.3.4](https://github.com/xinrui-dong/market-data-toolkit-cpp/releases/tag/v0.3.4). The release records the exact submission commit and its successful CI run, with downloadable source and CI evidence. Start there when reviewing the six assignment requirements.
 
