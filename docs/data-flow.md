@@ -5,26 +5,7 @@ keeps it in memory. Dates stay paired with the original prices throughout
 calculation and output, as specified in the
 [technical requirements](technical-specification.md).
 
-~~~mermaid
-flowchart TD
-    Input["Local date,close CSV"] --> CLI["main.cpp — parse options and open input"]
-    CLI --> Validate["core.cpp — validate rows and dates"]
-    Validate --> Records["Ordered PriceRecord values"]
-    Records --> Prices["Extract prices"]
-    Prices --> Indicators["indicators.cpp — returns and selected SMA"]
-    Records --> Align["core.cpp — align results and format CSV"]
-    Indicators --> Align
-    Align --> Output{"Output mode"}
-    Output -->|Standard output| Stdout["CSV to stdout"]
-    Output -->|File| Stage["atomic_output.cpp — write and close temporary file"]
-    Stage --> Replace["Replace destination"]
-    Replace --> Completed["New complete CSV at destination"]
-    CLI -.->|Bad options or input| Error["Diagnostic to stderr / exit code 1 or 2"]
-    Validate -.->|Invalid row| Error
-    Indicators -.->|Calculation error| Error
-    Stage -.->|Write or close fails| Preserve["Exit code 1 / previous file retained"]
-    Replace -.->|Replacement fails| Preserve
-~~~
+![Market Data Toolkit data flow, from validated CSV input to standard output or a staged file replacement](data-flow.svg)
 
 ## Follow one observation
 
