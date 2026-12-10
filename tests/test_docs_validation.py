@@ -47,6 +47,27 @@ class DocsValidationTests(unittest.TestCase):
         self.assertEqual(len(result.errors), 2)
         self.assertTrue(all("missing local file" in error for error in result.errors))
 
+    def test_local_svg_object_is_counted(self):
+        self.write("index.html", '<object type="image/svg+xml" data="assets/data-flow.svg"></object>')
+        self.write("assets/data-flow.svg", '<svg xmlns="http://www.w3.org/2000/svg"/>')
+        result = validate_docs(self.root)
+        self.assertEqual(result.errors, [])
+        self.assertEqual(result.local_references, 1)
+
+    def test_missing_local_svg_object_fails_via_cli(self):
+        self.write("index.html", '<a href="guide/flow.html">Data flow</a>')
+        self.write("guide/flow.html", '''<!doctype html>
+<object type="image/svg+xml" data="../assets/data-flow.svg"></object>
+''')
+        command = [sys.executable, str(SCRIPTS / "check_docs.py"), str(self.root)]
+        result = subprocess.run(command, capture_output=True, text=True, check=False)
+        self.assertEqual(result.returncode, 1)
+        self.assertEqual(result.stdout, "")
+        self.assertIn(
+            "guide/flow.html:2: data='../assets/data-flow.svg': missing local file assets/data-flow.svg",
+            result.stderr,
+        )
+
     def test_missing_same_page_and_other_page_anchors(self):
         self.write("index.html", '<a href="#missing">bad</a><a href="api.html#missing">bad</a>')
         self.write("api.html", '<p id="present"></p>')
@@ -77,6 +98,8 @@ class DocsValidationTests(unittest.TestCase):
             <a href="//example.invalid/absent">network</a>
             <a href="mailto:example@example.invalid">mail</a>
             <a href="javascript:void(0)">script</a><img src="data:image/png;base64,AAAA">
+            <object data="https://example.invalid/absent.svg"></object>
+            <div data="untouched.svg"></div>
         ''')
         result = validate_docs(self.root)
         self.assertEqual(result.errors, [])
