@@ -89,9 +89,14 @@ if(COURSE_BUILD_BENCHMARKS)
         "COURSE_BENCHMARK_COUNTS=${benchmark_counts_cpp}"
         "COURSE_BENCHMARK_WINDOWS=${benchmark_windows_cpp}"
     )
+    set(benchmark_min_time 0.02s)
+    if(WIN32)
+        # Short repetitions can miss a CPU clock tick on Windows.
+        set(benchmark_min_time 0.20s)
+    endif()
     add_custom_target(run_benchmarks
         COMMAND "$<TARGET_FILE:course_benchmark>"
-            --benchmark_min_time=0.02s
+            "--benchmark_min_time=${benchmark_min_time}"
             "--benchmark_repetitions=${COURSE_BENCHMARK_REPETITIONS}"
             "--benchmark_out=${CMAKE_BINARY_DIR}/benchmark.json"
             --benchmark_out_format=json

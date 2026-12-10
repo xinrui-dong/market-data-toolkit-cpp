@@ -20,9 +20,9 @@ The [CI workflow](https://github.com/xinrui-dong/market-data-toolkit-cpp/actions
 runs the following checks on Ubuntu, macOS and Windows. On Windows the build,
 CTest, benchmark and documentation targets run inside the step named
 `Run the complete Windows verification script`. Use the workflow run for
-the exact commit under review. The test source links in the matrix point to
-the frozen homework tag because those checks also cover the unchanged
-implementation in this documentation revision.
+the exact commit under review. Test source links point to the frozen
+homework tag because the program and test sources are the same in this
+final project revision.
 
 | CI key | Check |
 | --- | --- |
@@ -31,6 +31,11 @@ implementation in this documentation revision.
 | ECB | Run `Check the real EUR/USD example` separately. The same calculation is also covered by `real_market_example` in CTest. |
 | Bench | Run `run_benchmarks` and validate the resulting JSON. |
 | Docs | Run `docs` to generate Doxygen HTML and check local links and anchors. The main-branch Pages job publishes after all three platform jobs pass. |
+
+The benchmark calibration minimum is 0.20 seconds on Windows and 0.02
+seconds elsewhere. Windows CI recorded a zero CPU time in a short repetition.
+Both methods now use the longer minimum on Windows, and the same validator
+still rejects zero or malformed timings.
 
 ## Functional requirements
 
