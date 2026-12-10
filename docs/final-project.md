@@ -1,0 +1,109 @@
+# Final project overview
+
+Market Data Toolkit is a C++17 command-line program for inspecting the history
+of one asset or exchange-rate series. It checks the source data before computing
+price changes and a trailing average. The output keeps the observation date
+beside each result so an analyst can trace it back to the input row.
+
+## Requirements
+
+All requirements listed below are implemented. The input is a local CSV for a
+single series with a consistent quotation and price basis. Data acquisition,
+corporate-action adjustment, trade execution and backtesting are outside scope.
+
+| Functional requirement | Acceptance check |
+| --- | --- |
+| Read and validate a `date,close` CSV. | Dates must be valid and strictly increasing. Prices must be finite and positive. A malformed record reports its line number. |
+| Compute adjacent simple price returns. | Input prices of 100 and 110 give a return fraction of 0.10 on the second row. |
+| Compute a trailing SMA using either algorithm. | The user can select `naive` or `rolling`. For 100, 110, 99 and 108 with window 3, both produce complete averages of 103 and approximately 105.6667. |
+| Export one row per observation. | The first return and the first `window - 1` SMA cells are empty. The output keeps the original row order. |
+
+| Technical requirement | Acceptance check |
+| --- | --- |
+| Build in another environment. | CMake uses bundled dependencies with checked hashes. CI builds on Ubuntu, macOS and Windows. |
+| Keep computation independently verifiable. | CTest exercises invalid inputs, hand-calculated results and the [ECB EUR/USD example](market-example.md), which uses an independent Decimal reference. |
+| Keep the default SMA calculation linear in the number of observations. | The rolling queue processes each price a bounded number of times and uses extra workspace proportional to the window size. |
+| Compare algorithms on the same workload. | The benchmark uses identical data, window sizes and timing boundaries, and validates the raw measurements. |
+| Handle file output failures. | File output is staged before replacement. Tests cover preserving existing results on a failed write or replacement. |
+
+## Architecture and algorithm choice
+
+`main.cpp` reads the CLI options and coordinates the work. `core.cpp` parses
+and validates the input into `PriceRecord` values, then formats the aligned
+output. `indicators.cpp` computes returns and SMA from a price vector. It has
+no file I/O, so the CLI, tests and benchmarks can call the same functions.
+`atomic_output.cpp` handles the final replacement when output goes to a file.
+
+The direct SMA sums each complete window from scratch. For `n` prices and window
+`w`, its total time is `O(n + (n - w + 1) * w)`. The rolling SMA caches sums in a
+two-stack queue. Each price transfers between stacks at most once, so total
+time is `O(n)` and the queue uses `O(w)` extra space. Both methods use
+compensated summation to reduce rounding error.
+
+The rolling method is the default because its total work grows linearly even
+for large windows. The simpler method is useful as a reference and can be faster
+for small windows. For example, the recorded macOS run with 65,536 prices favored
+the direct method at window 2 and the rolling method at window 100. The crossover
+depends on the machine and data. See the [benchmark results](benchmark-results.md)
+and [algorithm details](algorithms.md).
+
+## Task specification and verification
+
+I chose the topic, defined what the tool should do, and decided which
+results it had to produce to be accepted. Codex helped find data, translate
+and edit documentation, and write parts of the code and tests.
+
+I split work into CSV validation, calculation, output, and verification.
+The initial brief set the scope. Detailed cases were refined as the
+implementation developed. For duplicate dates, the acceptance conditions
+are concrete. The command must exit with code 1, identify the CSV line,
+produce no successful CSV output, and leave the previous result file
+intact. The [command-line test](https://github.com/xinrui-dong/market-data-toolkit-cpp/blob/v0.3.4/tests/test_cli.cmake)
+checks those outcomes. The [agent instructions](https://github.com/xinrui-dong/market-data-toolkit-cpp/blob/v0.3.4/AGENTS.md)
+specify the build and test commands and restrict changes to CI and
+dependency versions.
+
+For the numerical check, a separate Python `Decimal` calculation uses
+22 ECB observations and compares both C++ outputs against it, including
+dates and empty cells at the start of the series. CMake specifies the build,
+and GitHub Actions runs the checks across three operating systems. Git
+records each change and the `v0.3.4` tag identifies the version used for
+homework. For example, generated Doxygen pages had links to missing
+anchors. The [fix](https://github.com/xinrui-dong/market-data-toolkit-cpp/commit/acce56f19bd063a707f826d2d00fe09ab6f07c18)
+added an automated link check, so generation alone is no longer enough
+for the documentation target to pass.
+
+If I started again, I would write down an input example, the expected
+result, and the check for each task before asking Codex to implement it.
+That would make each proposed change easier to evaluate. The speed
+comparison and the consequences of a failed CSV write are discussed in the
+[README](../README.md).
+
+## Work plan and effort estimate
+
+The table estimates the effort to reproduce the project from scratch. The
+ranges are planning estimates rather than a record of hours spent.
+
+| Step | Deliverable | Estimated effort |
+| --- | --- | --- |
+| Define the input and indicator behavior | CSV rules and hand-calculated examples | 1–2 h |
+| Build the CLI and reference implementation | CSV validation, returns, direct SMA and aligned output | 4–6 h |
+| Implement and compare rolling SMA | Independent result checks and small- and large-window measurements | 4–6 h |
+| Verify the build across platforms | CTest, real data, CI and Doxygen | 5–8 h |
+| Prepare a reproducible walkthrough | Project overview and sample run | 2–3 h |
+
+## Reproduce the sample
+
+On Linux or macOS, run these commands from the repository root. The output CSV
+contains all four sample observations and two complete SMA values.
+
+~~~sh
+cmake -S . -B build -DCMAKE_BUILD_TYPE=Release
+cmake --build build --config Release --parallel 2
+ctest --test-dir build -C Release --output-on-failure --no-tests=error
+./build/bin/market_data --input data/sample_prices.csv --window 3 --output build/analysis.csv
+~~~
+
+The [platform guide](platforms.md) gives the equivalent Windows commands. The
+[v0.3.4 CI run](https://github.com/xinrui-dong/market-data-toolkit-cpp/actions/runs/39160715734)
+records build, test, benchmark and documentation results for the released code.

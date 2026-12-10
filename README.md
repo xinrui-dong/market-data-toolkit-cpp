@@ -4,6 +4,10 @@ A C++17 command-line tool for validating a historical close-price CSV, calculati
 
 [Repository](https://github.com/xinrui-dong/market-data-toolkit-cpp) · [Published documentation](https://xinrui-dong.github.io/market-data-toolkit-cpp/) · [GitHub Actions](https://github.com/xinrui-dong/market-data-toolkit-cpp/actions)
 
+The [final project overview](docs/final-project.md) covers the requirements,
+architecture, engineering practices, and a reproducible example. It also
+explains how tasks were given to Codex and how its changes were checked.
+
 **Homework submission:** [one-page acceptance index](docs/acceptance-index.md) · [fixed version v0.3.4](https://github.com/xinrui-dong/market-data-toolkit-cpp/releases/tag/v0.3.4). The release records the exact submission commit and its successful CI run, with downloadable source and CI evidence. Start there when reviewing the six assignment requirements.
 
 The tool processes one asset, quotation, and consistent price basis at a time.
@@ -12,6 +16,30 @@ Small teaching fixtures and benchmark inputs are synthetic. A separate
 reference rates, with original data, provenance and independent result checks.
 The tool computes indicators; it does not place orders, model trading costs,
 or establish a profitable strategy.
+
+## Technical Requirements
+
+As a student of probability, stochastic processes and statistics, I wanted a
+repeatable way to turn a financial price series into basic quantities I could
+check by hand. Before comparing indicators, I need to know which observation
+each result belongs to and whether the sequence of observations is valid.
+
+- **Input.** Read a local `date,close` CSV for one series with a consistent price
+  basis. Require at least one observation, valid Gregorian dates in strictly
+  increasing order, and finite positive prices. Reject malformed rows with a
+  line number. A window of size `W` counts observations and must be between 1
+  and the size of the series.
+- **Output.** Write `date,close,simple_return,sma` with one row per input
+  observation, in the original order. The simple return is the current price
+  divided by the previous price minus one. Leave the first return and the first
+  `W - 1` SMA cells empty because those observations do not have enough history.
+  If a file write or replacement fails, report an error and preserve any
+  previous result at the destination.
+- **Performance.** For `N` prices, the default rolling SMA must take `O(N)`
+  total work and use `O(W)` extra space beyond the input and output. Compare it
+  with direct recomputation on identical inputs, verify agreement within the
+  benchmark tolerance before timing, and record CPU time over several values
+  of `N` and `W`. The target is for SMA computation in an offline tool.
 
 ## Requirements and build
 
@@ -83,16 +111,96 @@ date,close,simple_return,sma
 
 For the four sample prices, the returns are approximately 0.10, -0.10, and 0.09090909. Window 3 produces 103 and 105.66666667. The first return and first two SMA cells are empty; unknown warm-up values are not written as zero. Output preserves all input rows and uses enough significant digits to round-trip a double.
 
-## Two SMA algorithms
+## Reflection & Analysis
 
-- sma_naive recomputes each complete window: O((n-window+1)*window+n) total work.
-- sma_rolling uses a two-stack aggregate queue with cached compensated sums: O(n) total work and O(window) extra workspace. A transfer step itself can cost O(window).
+### Two SMA algorithms
+
+For `N` prices and a window of size `W`, there are `N - W + 1` complete
+windows.
+
+- **Direct recomputation (`sma_naive`).** Add `W` values for each complete
+  window. Including input validation, this takes
+  `O(N + (N - W + 1) * W)` time, with an `O(N * W)` upper bound.
+- **Rolling queue (`sma_rolling`).** Keep aggregate sums in two stacks. Each
+  price is pushed once, transferred between stacks at most once, and removed at
+  most once. This gives `O(N)` total time and `O(W)` extra space for the queue.
+  An individual transfer can still take `O(W)` time.
 
 Both use compensated summation to reduce rounding loss. The queue removes old observations without subtracting a large value from the total; neither method promises exact arithmetic or a universal error bound. Nonfinite intermediate sums or results cause an error, even when an exact mathematical mean would be finite. Default compiler settings do not use fast-math.
 
 [Algorithm details](docs/algorithms.md) describe the formulas, alignment, numerical limitations, and benchmark method. The [user guide](docs/usage.md) explains the program with the same small example.
 The [implementation walkthrough](docs/algorithm-walkthrough.md) traces every
 stack operation, explains the rounding correction, and answers reviewer questions.
+
+### Fair performance comparison
+
+~~~sh
+cmake --build build --config Release --target run_benchmarks
+~~~
+
+The 2026-12-09 local Release run used Apple Clang 21 and Google Benchmark 1.9.5
+on macOS arm64. It compared 1,024, 16,384 and 65,536 synthetic prices at windows
+1, 2, 3, 5, 10, 20 and 100. Each price stands for one data row. The table shows
+median CPU seconds for one calculation over the full series, based on three
+repetitions per case. Both methods timed input validation, SMA computation and
+result allocation and cleanup. CSV reading, CSV writing and input generation
+were outside the timed section.
+
+| Input prices | Window size | Direct CPU time (s) | Rolling CPU time (s) |
+| ---: | ---: | ---: | ---: |
+| 1,024 | 100 | 0.000392718 | 0.000017984 |
+| 16,384 | 100 | 0.006843750 | 0.000295436 |
+| 65,536 | 2 | 0.000327679 | 0.000679122 |
+| 65,536 | 3 | 0.000427612 | 0.000773135 |
+| 65,536 | 5 | 0.000627721 | 0.000895767 |
+| 65,536 | 10 | 0.001334048 | 0.001049296 |
+| 65,536 | 20 | 0.003323625 | 0.001138042 |
+| 65,536 | 100 | 0.027430000 | 0.001172708 |
+
+With 65,536 prices and `W = 2`, direct recomputation was about twice as fast.
+Adding two prices again costs less than keeping two stacks, moving values
+between them and updating their saved sums. For a fixed small `W`, both
+methods grow linearly with `N`, so the cost of each step matters. At
+`W = 100`, the direct method repeats most of the additions from the previous
+window, and the rolling method was about 23 times as fast in this run.
+
+I would keep direct recomputation as a reference and the rolling method as the
+default because its total work stays linear even when the window grows. In
+this run the faster method changed between the measured windows 5 and 10. I
+would measure 6 through 9 and try a second machine before using a fixed rule
+to switch methods automatically.
+
+To compare the complete program, I would run both methods on the same CSV
+and time each run from opening the input to closing the finished report.
+That measurement would include the file handling costs that this benchmark
+leaves out.
+
+Set `-DCOURSE_BENCHMARK_REPETITIONS=5` during CMake configuration to collect more repetitions. The measurement command and JSON validator use the same configured count.
+
+The complete run validated 42 workloads and 126 raw measurements. Raw and
+aggregate results go to `build/benchmark.json`. The
+[earlier local snapshot](docs/benchmark-results.md) records a separate run and
+describes the benchmark method in more detail.
+
+### CSV output failures
+
+A daily analysis can fail after writing only the first few rows of its output.
+If the program overwrote the previous result directly, an interrupted write
+could destroy the last complete report. A later program might even read the
+partial CSV as a valid but shorter series and continue using incomplete
+financial data.
+
+The tool writes to a temporary file beside the destination and replaces the
+old result only after writing, flushing and closing succeed. One test starts
+with a complete `result.csv`, writes part of a replacement, and injects a write
+failure. It checks that `result.csv` still contains exactly the old text and
+that the temporary output was cleaned up. A failed run returns a nonzero
+exit code. A downstream job should check that code, since the preserved file
+still contains the previous run's results and may be out of date.
+
+If I were starting again, I would write down this failure case and its
+acceptance check before implementing export. That would make it clear from
+the start why a complete old result is preferable to a partial new one.
 
 ## Tests
 
@@ -105,20 +213,6 @@ doctest cases cover CSV and calendar rules, independent hand-computed values, in
 The real-data integration test validates the frozen ECB source and normalization,
 then checks both CLI algorithms against 50-digit Decimal calculations for all
 22 observations, including warm-up alignment. It needs no network access.
-
-## Fair performance comparison
-
-~~~sh
-cmake --build build --config Release --target run_benchmarks
-~~~
-
-Google Benchmark compares both SMA implementations for n = 1024, 16384, 65536 and window = 1, 2, 3, 5, 10, 20, 100: 42 workloads, each repeated three times by default. Windows 2–10 expose the cost of maintaining the rolling queue when a direct sum is short.
-
-Set `-DCOURSE_BENCHMARK_REPETITIONS=5` during CMake configuration to collect more repetitions. The measurement command and JSON validator use the same configured count.
-
-Both algorithms receive the same deterministic synthetic input and include validation plus result-vector allocation/destruction. CSV I/O and input generation are outside timing. Results are cross-checked before measurement. The JSON validator requires the exact workload names and the configured number of distinct, valid iteration records per workload; aggregate statistics cannot substitute for raw measurements. Benchmark errors, missing cases, duplicate repetitions, or invalid timings fail the target.
-
-Results appear in the terminal and build/benchmark.json, including individual repetitions and aggregates. Compare matching workloads and CPU-time units. The small-window case is retained even if neither algorithm wins clearly; no fixed speedup is required on shared CI machines. See the [measured local snapshot](docs/benchmark-results.md) for results and limitations.
 
 ## Documentation and complete local verification
 
