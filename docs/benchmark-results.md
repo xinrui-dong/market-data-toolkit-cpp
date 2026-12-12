@@ -57,3 +57,25 @@ All 42 workloads had exactly three raw measurements: 126 iteration records plus 
 The run reported macOS CPU-frequency and thread-affinity warnings. Google Benchmark could not read `hw.cpufrequency`; the JSON frequency field must not be interpreted as the actual CPU frequency. The full workload families run in registration order, with three short repetitions. System load, clock behavior, order effects, compiler, and hardware can change both timings and the crossover. These results support the reported workload comparisons, not a fixed speedup on other machines.
 
 The [2026-10-14 snapshot](benchmark-20261014.json) retains the earlier 18-workload experiment with windows 1, 20, and 100. It is historical evidence, not an additional repetition of this experiment.
+
+## Complete CSV command timing
+
+A separate experiment used revision `fd4c1b2`, a macOS arm64 Release build,
+and a deterministic CSV with 65,536 rows. Wall time covered process launch,
+CSV input and validation, returns and SMA, and writing and replacing the
+finished report. There were eight timed runs per configuration after
+warm-up. The input, executable and output path were shared, and the
+algorithm order alternated. The four configurations were checked against
+Decimal reference values outside the timed interval.
+
+| SMA window | Naive median (ms) | Rolling median (ms) | Naive / rolling |
+| ---: | ---: | ---: | ---: |
+| 2 | 62.57 | 63.87 | 0.980 |
+| 100 | 91.80 | 64.03 | 1.434 |
+
+At window 2 the middle halves of the samples overlapped. At window 100
+rolling took about 30% less wall time in this run. The two experiments
+use different timing boundaries and synthetic inputs. The whole-command
+result measures the observed complete run on one machine. The
+[acceptance and timing record](https://github.com/xinrui-dong/market-data-toolkit-cpp/pull/1#issuecomment-7641047777)
+contains the input generator, SHA-256, command and all 32 measured times.

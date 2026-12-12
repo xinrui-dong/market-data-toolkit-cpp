@@ -55,10 +55,10 @@ were outside this change. The
 [review run](https://github.com/xinrui-dong/market-data-toolkit-cpp/actions/runs/48656082413)
 verified the implementation on clean Ubuntu, macOS and Windows runners.
 
-The [build dependency check](data-flow.md) records the additional local
-reduced-source build. It demonstrates that the CLI can run from that source
-subset. A source-level architecture rule enforced in CI would be a
-separate change. This review focused on the observed documentation failure.
+The [build dependency check](data-flow.md) moved the reduced-source build
+from a local check into Ubuntu CI. The compiled CLI also has to pass the
+ECB reference check. Within the shared library, the source-level
+boundaries are reviewed through the includes and function signatures.
 
 ## Review checklist for future changes
 

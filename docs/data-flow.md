@@ -46,21 +46,22 @@ signatures in `indicators.cpp` and `include/course/core.hpp`.
 
 ### Build the CLI from the core sources
 
-A local macOS Release build was checked using only the files in the export
-below. It built `course_core` and `market_data`, and the four-row sample
-produced SMA values of 103 and about 105.6667. This checks that the CLI
-builds and runs with the optional source directories absent. The default
-CI matrix exercises the full build. Source-level boundaries inside
-`course_core` are still checked by reading the implementation.
+The Ubuntu CI job builds the CLI from a fresh export of the core sources.
+The export omits the test, benchmark, documentation and dependency archive
+directories. After compiling and linking, CI checks both algorithms
+against the 22-observation ECB reference using the verifier from the full
+checkout. The matrix also exercises the full build on three systems.
+Review the includes and function signatures to check source-level
+boundaries inside `course_core`.
 
 ~~~sh
 probe=$(mktemp -d)
 mkdir "$probe/source"
-git archive HEAD CMakeLists.txt cmake include src data/sample_prices.csv | tar -xf - -C "$probe/source"
+git archive HEAD CMakeLists.txt cmake include src | tar -xf - -C "$probe/source"
 cmake -S "$probe/source" -B "$probe/build" -DCMAKE_BUILD_TYPE=Release \
   -DBUILD_TESTING=OFF -DCOURSE_BUILD_BENCHMARKS=OFF -DCOURSE_BUILD_DOCS=OFF
 cmake --build "$probe/build" --config Release
-"$probe/build/bin/market_data" --input "$probe/source/data/sample_prices.csv" --window 3
+python3 scripts/check_market_example.py --app "$probe/build/bin/market_data" --data-dir data
 ~~~
 
 The [project overview](final-project.md) explains why both SMA algorithms are

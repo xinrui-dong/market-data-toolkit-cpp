@@ -27,6 +27,7 @@ separately for the final project.
 | CI key | Check |
 | --- | --- |
 | Build | Configure and build a C++17 Release configuration with CMake and bundled dependencies. |
+| Core build | On Ubuntu, compile the CLI from a fresh export of the core sources and run the ECB reference verification against that executable. |
 | CTest | Run discovered doctest cases plus command-line, reference-data, benchmark-validator and documentation-validator checks. CTest treats an empty test set as an error. |
 | ECB | Run `Check the real EUR/USD example` separately. The same calculation is also covered by `real_market_example` in CTest. |
 | Bench | Run `run_benchmarks` and validate the resulting JSON. |
@@ -56,10 +57,11 @@ still rejects zero or malformed timings.
 | NFR-02 | Check numerical results against known values and a separate implementation. The ECB fixture has 22 observations and both C++ outputs must agree with the Decimal reference within the stated tolerance. | [Reference checker](https://github.com/xinrui-dong/market-data-toolkit-cpp/blob/v0.3.4/scripts/check_market_example.py#L53-L95) and [numerical stress cases](https://github.com/xinrui-dong/market-data-toolkit-cpp/blob/v0.3.4/tests/test_core.cpp#L212-L278). | CTest, ECB |
 | NFR-03 | The default rolling SMA takes `O(N)` total work and `O(W)` extra queue space. Compare it with direct recomputation on identical workloads. | [Complexity argument and timing scope](algorithms.md) and [benchmark implementation](https://github.com/xinrui-dong/market-data-toolkit-cpp/blob/v0.3.4/benchmarks/benchmark_core.cpp). Complexity follows from the queue operations. The benchmark measures the comparison on sampled workloads. | Bench |
 | NFR-04 | Run both methods on 42 configured workloads with three raw repetitions per workload by default. Reject missing, duplicate, zero or malformed measurements. | `benchmark_json_validation` and the [actual benchmark-output validator](https://github.com/xinrui-dong/market-data-toolkit-cpp/blob/v0.3.4/cmake/check_benchmark.cmake). Valid output includes 126 raw records plus aggregate rows. | CTest, Bench |
-| NFR-05 | A clean checkout builds and runs on Linux, macOS and Windows with the documented toolchains. Verify pinned dependency archives before the build uses them. | [CMake dependency declarations](https://github.com/xinrui-dong/market-data-toolkit-cpp/blob/v0.3.4/CMakeLists.txt#L30-L81), [platform commands](platforms.md) and the three Release build logs. | Build, CTest |
+| NFR-05 | A clean checkout builds and runs on Linux, macOS and Windows with the documented toolchains. Verify pinned dependency archives before use. The core-source export also builds and passes the ECB check on Ubuntu. | [CMake dependency declarations](https://github.com/xinrui-dong/market-data-toolkit-cpp/blob/v0.3.4/CMakeLists.txt#L30-L81), [platform commands](platforms.md) and the [reduced-source build](data-flow.md). | Build, Core build, CTest |
 | NFR-06 | Generate browsable API documentation. Missing local files, HTML anchors and files referenced by embedded objects must fail verification. | `documentation_link_validation` and generated HTML verification from the `docs` target. The [SVG validation task](documentation-validation-change.md) gives the regression cases and expected exit statuses. | CTest, Docs |
 
 The [project overview](final-project.md) explains how changes were reviewed
-using these checks. A shorter benchmark time is useful for comparing the
-algorithms, while CSV input/output latency and power-loss recovery remain
-outside the stated guarantees.
+using these checks. The [benchmark results](benchmark-results.md) separate
+SMA CPU time from observed time for a complete command. The whole-command
+measurements describe the tested workload. Power-loss recovery is outside
+the file replacement guarantee.

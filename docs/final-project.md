@@ -15,30 +15,14 @@ that change and a Windows CI failure from discovery to verification.
 | Course criterion | Where to find the evidence |
 | --- | --- |
 | Requirements analysis (5 points) | [Functional and technical requirements](technical-specification.md), with acceptance criteria, named checks and CI steps. |
-| Software architecture (5 points) | [Data flow and module boundaries](data-flow.md), the [alternative SMA designs](algorithms.md) and the [file output decision](adr/0001-csv-file-replacement.md). |
+| Software architecture (5 points) | [Data flow and the reduced-source CI check](data-flow.md), the [alternative SMA designs](algorithms.md) and the [file output decision](adr/0001-csv-file-replacement.md). |
 | Software engineering practice (20 points) | [Task and acceptance criteria](documentation-validation-change.md), [review evidence](engineering-retrospective.md), [platform verification](platforms.md) and the [CI workflow](https://github.com/xinrui-dong/market-data-toolkit-cpp/actions/workflows/ci.yml). |
-| C++ implementation (20 points) | Reproduction commands below, the [usage guide](usage.md) and the [ECB example checked against Python Decimal](market-example.md). |
+| C++ implementation (20 points) | Reproduction commands below, the [ECB example checked against Python Decimal](market-example.md) and the [SMA and whole-command performance results](benchmark-results.md). |
 
-## Requirements
-
-All requirements listed below are implemented. The input is a local CSV for a
-single series with a consistent quotation and price basis. Data acquisition,
-corporate-action adjustment, trade execution and backtesting are outside scope.
-
-| Functional requirement | Acceptance check |
-| --- | --- |
-| Read and validate a `date,close` CSV. | Dates must be valid and strictly increasing. Prices must be finite and positive. A malformed record reports its line number. |
-| Compute adjacent simple price returns. | Input prices of 100 and 110 give a return fraction of 0.10 on the second row. |
-| Compute a trailing SMA using either algorithm. | The user can select `naive` or `rolling`. For 100, 110, 99 and 108 with window 3, both produce complete averages of 103 and approximately 105.6667. |
-| Export one row per observation. | The first return and the first `window - 1` SMA cells are empty. The output keeps the original row order. |
-
-| Technical requirement | Acceptance check |
-| --- | --- |
-| Build in another environment. | CMake uses bundled dependencies with checked hashes. CI builds on Ubuntu, macOS and Windows. |
-| Keep computation independently verifiable. | CTest exercises invalid inputs, hand-calculated results and the [ECB EUR/USD example](market-example.md), which uses an independent Decimal reference. |
-| Keep the default SMA calculation linear in the number of observations. | The rolling queue processes each price a bounded number of times and uses extra workspace proportional to the window size. |
-| Compare algorithms on the same workload. | The benchmark uses identical data, window sizes and timing boundaries, and validates the raw measurements. |
-| Handle file output failures. | File output is staged before replacement. Tests cover preserving existing results on a failed write or replacement. |
+The input is a local `date,close` CSV for one series with a consistent
+quotation and price basis. The scope is validation, indicator calculation
+and report output. The [technical specification](technical-specification.md)
+contains the complete acceptance and test matrix.
 
 ## Architecture and algorithm choice
 

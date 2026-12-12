@@ -176,10 +176,9 @@ this run the faster method changed between the measured windows 5 and 10. I
 would measure 6 through 9 and try a second machine before using a fixed rule
 to switch methods automatically.
 
-To compare the complete program, I would run both methods on the same CSV
-and time each run from opening the input to closing the finished report.
-That measurement would include the file handling costs that this benchmark
-leaves out.
+The [benchmark report](docs/benchmark-results.md) also records a separate
+whole-command measurement on a 65,536-row CSV. It includes input,
+validation and report writing, with the method and raw times linked.
 
 Set `-DCOURSE_BENCHMARK_REPETITIONS=5` during CMake configuration to collect more repetitions. The measurement command and JSON validator use the same configured count.
 

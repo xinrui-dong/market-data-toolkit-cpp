@@ -70,6 +70,18 @@ jobs:
             python3 --version
           fi
 
+      - name: Verify CLI build from core sources
+        if: runner.os == 'Linux'
+        run: |
+          probe="$(mktemp -d "${RUNNER_TEMP}/market-data-core.XXXXXX")"
+          mkdir "$probe/source"
+          git archive HEAD CMakeLists.txt cmake include src | tar -xf - -C "$probe/source"
+          cmake -S "$probe/source" -B "$probe/build" -G "${{ matrix.generator }}" \
+            -DCMAKE_BUILD_TYPE=Release -DBUILD_TESTING=OFF \
+            -DCOURSE_BUILD_BENCHMARKS=OFF -DCOURSE_BUILD_DOCS=OFF
+          cmake --build "$probe/build" --config Release --parallel 2
+          python3 scripts/check_market_example.py --app "$probe/build/bin/market_data" --data-dir data
+
       - name: Configure Release build
         if: runner.os != 'Windows'
         run: cmake -S . -B build -G "${{ matrix.generator }}" -DCMAKE_BUILD_TYPE=Release
