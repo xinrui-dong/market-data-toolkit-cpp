@@ -24,5 +24,44 @@ calculation and output, as specified in the
    write or replacement failure preserves the previous result, as described
    in [ADR 0001](adr/0001-csv-file-replacement.md).
 
+## Build targets and source dependencies
+
+`CMakeLists.txt` builds `main.cpp` as the `market_data` executable and links
+it to the `course_core` library. The executable owns the command-line options,
+input paths, and exit codes. The library contains three source files.
+
+| Source file | Interface or responsibility |
+| --- | --- |
+| `core.cpp` | Uses C++ input and output streams to parse and format CSV. The caller supplies the streams. |
+| `indicators.cpp` | Calculates returns and SMA from numeric vectors. It includes the shared `course/core.hpp` interface and standard library headers. |
+| `atomic_output.cpp` | Accepts a destination path and a write callback. It handles staging and filesystem replacement independently of CSV formatting. |
+
+`course_tests` and `course_benchmark` also link to `course_core`, so both
+exercise the same compiled code as the CLI. CTest covers stream parsing,
+numeric calculations, and file replacement in isolation. The
+`cli_end_to_end` test runs the executable to check these pieces together.
+The build verifies that these targets link. To check the source-level
+boundary within the shared library, review the includes and function
+signatures in `indicators.cpp` and `include/course/core.hpp`.
+
+### Build the CLI from the core sources
+
+A local macOS Release build was checked using only the files in the export
+below. It built `course_core` and `market_data`, and the four-row sample
+produced SMA values of 103 and about 105.6667. This checks that the CLI
+builds and runs with the optional source directories absent. The default
+CI matrix exercises the full build. Source-level boundaries inside
+`course_core` are still checked by reading the implementation.
+
+~~~sh
+probe=$(mktemp -d)
+mkdir "$probe/source"
+git archive HEAD CMakeLists.txt cmake include src data/sample_prices.csv | tar -xf - -C "$probe/source"
+cmake -S "$probe/source" -B "$probe/build" -DCMAKE_BUILD_TYPE=Release \
+  -DBUILD_TESTING=OFF -DCOURSE_BUILD_BENCHMARKS=OFF -DCOURSE_BUILD_DOCS=OFF
+cmake --build "$probe/build" --config Release
+"$probe/build/bin/market_data" --input "$probe/source/data/sample_prices.csv" --window 3
+~~~
+
 The [project overview](final-project.md) explains why both SMA algorithms are
 available and gives a short reproduction command.
