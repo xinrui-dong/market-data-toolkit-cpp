@@ -16,7 +16,7 @@ that change and a Windows CI failure from discovery to verification.
 | --- | --- |
 | Requirements analysis (5 points) | [Functional and technical requirements](technical-specification.md), with acceptance criteria, named checks and CI steps. |
 | Software architecture (5 points) | [Data flow and the reduced-source CI check](data-flow.md), the [alternative SMA designs](algorithms.md) and the [file output decision](adr/0001-csv-file-replacement.md). |
-| Software engineering practice (20 points) | [Task and acceptance criteria](documentation-validation-change.md), [review evidence](engineering-retrospective.md), [platform verification](platforms.md) and the [CI workflow](https://github.com/xinrui-dong/market-data-toolkit-cpp/actions/workflows/ci.yml). |
+| Software engineering practice (20 points) | [Task and acceptance criteria](documentation-validation-change.md), [review evidence](engineering-retrospective.md), [platform and sanitizer verification](platforms.md) and the [CI workflow](https://github.com/xinrui-dong/market-data-toolkit-cpp/actions/workflows/ci.yml). |
 | C++ implementation (20 points) | Reproduction commands below, the [ECB example checked against Python Decimal](market-example.md) and the [SMA and whole-command performance results](benchmark-results.md). |
 
 The input is a local `date,close` CSV for one series with a consistent
@@ -109,7 +109,8 @@ ctest --test-dir build -C Release --output-on-failure --no-tests=error
 The [platform guide](platforms.md) gives the equivalent Windows commands.
 Use the [main-branch verification runs](https://github.com/xinrui-dong/market-data-toolkit-cpp/actions/workflows/ci.yml?query=branch%3Amain)
 to find the run for the same commit as this overview. The workflow records
-three platform jobs and the documentation deployment. The
+three Release platform jobs, a separate Ubuntu sanitizer job and the
+documentation deployment. The
 [published Doxygen site](https://xinrui-dong.github.io/market-data-toolkit-cpp/)
 serves the most recent successful deployment.
 The [original homework run](https://github.com/xinrui-dong/market-data-toolkit-cpp/actions/runs/39160715734)

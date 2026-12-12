@@ -46,6 +46,13 @@ if(BUILD_TESTING)
     target_link_libraries(course_tests PRIVATE course_core doctest::doctest)
     include("${doctest_SOURCE_DIR}/scripts/cmake/doctest.cmake")
     doctest_discover_tests(course_tests)
+    get_target_property(core_sources course_core SOURCES)
+    add_test(NAME architecture_boundary_check
+        COMMAND "${CMAKE_COMMAND}"
+            "-DSOURCE_DIR=${PROJECT_SOURCE_DIR}"
+            "-DCORE_SOURCES=${core_sources}"
+            -P "${PROJECT_SOURCE_DIR}/cmake/check_core_boundaries.cmake"
+    )
     add_test(NAME cli_end_to_end
         COMMAND "${CMAKE_COMMAND}"
             "-DAPP=$<TARGET_FILE:market_data>"

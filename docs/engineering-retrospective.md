@@ -57,8 +57,9 @@ verified the implementation on clean Ubuntu, macOS and Windows runners.
 
 The [build dependency check](data-flow.md) moved the reduced-source build
 from a local check into Ubuntu CI. The compiled CLI also has to pass the
-ECB reference check. Within the shared library, the source-level
-boundaries are reviewed through the includes and function signatures.
+ECB reference check. The source dependencies checked by CTest complement
+that build. A deliberately added `<fstream>` include in a temporary copy
+of `indicators.cpp` is the negative control for the source check.
 
 ## Review checklist for future changes
 

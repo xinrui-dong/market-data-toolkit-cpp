@@ -1,0 +1,38 @@
+# Check direct source dependencies that define the course_core boundaries.
+set(outer_source "(^|/)(main\\.cpp$|(tests|benchmarks)/)")
+set(include_prefix "^[ \t]*#[ \t]*include[ \t]*[<\"]")
+list(APPEND CORE_SOURCES include/course/core.hpp include/course/atomic_output.hpp)
+
+foreach(source IN LISTS CORE_SOURCES)
+    cmake_path(ABSOLUTE_PATH source BASE_DIRECTORY "${SOURCE_DIR}" NORMALIZE OUTPUT_VARIABLE path)
+    file(RELATIVE_PATH relative "${SOURCE_DIR}" "${path}")
+    if(relative MATCHES "${outer_source}")
+        message(FATAL_ERROR "course_core contains an application, test or benchmark source (${relative})")
+    endif()
+
+    file(STRINGS "${path}" directives REGEX "${include_prefix}")
+    foreach(directive IN LISTS directives)
+        string(REGEX REPLACE "${include_prefix}([^>\"]+)[>\"].*$" "\\1" header "${directive}")
+        string(REPLACE "\\" "/" header "${header}")
+        if(header MATCHES "${outer_source}")
+            message(FATAL_ERROR "${relative} includes an outer-layer file (${header})")
+        endif()
+        if(relative STREQUAL "src/indicators.cpp"
+           AND header MATCHES "^(fstream|filesystem|iostream|istream|ostream|sstream|cstdio|stdio\\.h)$")
+            message(FATAL_ERROR "${relative} includes a file or stream I/O header (${header})")
+        endif()
+        if(relative STREQUAL "src/atomic_output.cpp" AND header MATCHES "(^|/)core\\.hpp$")
+            message(FATAL_ERROR "${relative} includes the CSV and indicator interface (${header})")
+        endif()
+    endforeach()
+endforeach()
+
+set(csv_calls "read_prices_csv|closing_prices|write_analysis_csv")
+set(indicator_calls "validate_prices|simple_returns|sma_naive|sma_rolling")
+file(STRINGS "${SOURCE_DIR}/src/atomic_output.cpp" calls
+    REGEX "(^|[^A-Za-z0-9_])(${csv_calls}|${indicator_calls})[ \t]*\\(")
+foreach(call IN LISTS calls)
+    if(NOT call MATCHES "^[ \t]*(//|/\\*|\\*)")
+        message(FATAL_ERROR "src/atomic_output.cpp calls a CSV or indicator operation (${call})")
+    endif()
+endforeach()

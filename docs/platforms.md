@@ -3,7 +3,12 @@
 The CI matrix builds the same C++17 source with GCC on Ubuntu 24.04, Apple Clang
 on macOS 26, and MSVC on Windows Server 2022. Each job runs the unit and CLI
 tests, frozen ECB example, SMA benchmark, and Doxygen with local-link checks.
-Inspect the exact release's successful Actions run for actual validation.
+An additional Ubuntu Clang Debug job runs the application tests under
+AddressSanitizer and UndefinedBehaviorSanitizer, with leak detection on.
+This build skips the benchmark executable and documentation generation.
+The [CI workflow](https://github.com/xinrui-dong/market-data-toolkit-cpp/actions/workflows/ci.yml)
+publishes Pages after the three platform jobs and the instrumented tests
+pass. Check the run for the exact revision to see the observed results.
 This matrix establishes coverage of those environments, not all operating
 systems, filesystems or compiler versions.
 
