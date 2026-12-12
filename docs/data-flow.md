@@ -44,6 +44,16 @@ The build verifies that these targets link. To check the source-level
 boundary within the shared library, review the includes and function
 signatures in `indicators.cpp` and `include/course/core.hpp`.
 
+### Source boundary acceptance criteria
+
+Add a CTest check for the direct dependencies of `course_core`. Reject
+direct file and stream I/O includes in `indicators.cpp`. Reject the CSV and
+indicator interface and direct calls to its public operations in
+`atomic_output.cpp`. The core target must exclude CLI, test and benchmark
+sources, and its files must avoid including those paths. The existing
+sources should pass. In a temporary copy, adding `#include <fstream>` to
+`indicators.cpp` should make the check fail and name the file and include.
+
 ### Build the CLI from the core sources
 
 The Ubuntu CI job builds the CLI from a fresh export of the core sources.
