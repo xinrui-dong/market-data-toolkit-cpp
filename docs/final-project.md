@@ -63,9 +63,11 @@ and [algorithm details](algorithms.md).
 
 ## Task specification and verification
 
-I chose the topic, defined what the tool should do, and decided which
-results it had to produce to be accepted. Codex helped find data, translate
-and edit documentation, and write parts of the code and tests.
+I chose the topic and defined the input, output and acceptance criteria.
+For the four-price CLI exercise, I calculated the expected returns and SMA
+before running the program. I ran the valid CSV case and compared the first
+report with those values. The [CLI acceptance and timing record](https://github.com/xinrui-dong/market-data-toolkit-cpp/pull/1#issuecomment-7641047777)
+separates that check from the subsequent replay and measurements.
 
 I split work into CSV validation, calculation, output, and verification.
 The initial brief set the scope. Detailed cases were refined as the
@@ -87,11 +89,13 @@ anchors. The [fix](https://github.com/xinrui-dong/market-data-toolkit-cpp/commit
 added an automated link check, so generation alone is no longer enough
 for the documentation target to pass.
 
-If I started again, I would write down an input example, the expected
-result, and the check for each task before asking Codex to implement it.
-That would make each proposed change easier to evaluate. The speed
-comparison and the consequences of a failed CSV write are discussed in the
-[README](../README.md).
+I used Codex to look up data, translate and edit documentation, review
+results, and help with parts of the code and tests. The
+[engineering retrospective](engineering-retrospective.md) links a specific
+change to the tests used to check it. For a future change, I would record
+the input example, expected result and acceptance check before implementation.
+The [README](../README.md) discusses the speed comparison and the
+consequences of a failed CSV write.
 
 ## Work plan and effort estimate
 

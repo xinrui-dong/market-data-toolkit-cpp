@@ -4,9 +4,8 @@
 
 I chose the topic, set the scope and defined what results to accept. The
 initial brief asked for CSV validation, simple returns, two SMA methods,
-tests, a performance comparison and documentation. Codex helped find data,
-translate and edit documentation, and write parts of the code and tests.
-Detailed acceptance cases were refined during implementation. The technical
+tests, a performance comparison and documentation. Detailed acceptance
+cases were refined during implementation. The technical
 specification consolidates those cases for final review. [Project overview](final-project.md) ·
 [Technical specification](technical-specification.md)
 
@@ -64,7 +63,7 @@ separate change. This review focused on the observed documentation failure.
 ## Review checklist for future changes
 
 1. Write a representative input, expected result and allowed scope before
-   asking Codex for a change.
+   implementation.
 2. Inspect the diff against that scope. Run a negative case that can fail and
    a positive case that confirms normal behavior.
 3. Compare outputs with an independent reference where possible. Record the
