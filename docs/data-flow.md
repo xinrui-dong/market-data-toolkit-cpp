@@ -40,19 +40,25 @@ input paths, and exit codes. The library contains three source files.
 exercise the same compiled code as the CLI. CTest covers stream parsing,
 numeric calculations, and file replacement in isolation. The
 `cli_end_to_end` test runs the executable to check these pieces together.
-The build verifies that these targets link. To check the source-level
-boundary within the shared library, review the includes and function
-signatures in `indicators.cpp` and `include/course/core.hpp`.
+The build verifies that these targets link. CTest checks the direct
+source dependencies described below.
 
 ### Source boundary acceptance criteria
 
-Add a CTest check for the direct dependencies of `course_core`. Reject
-direct file and stream I/O includes in `indicators.cpp`. Reject the CSV and
-indicator interface and direct calls to its public operations in
-`atomic_output.cpp`. The core target must exclude CLI, test and benchmark
-sources, and its files must avoid including those paths. The existing
-sources should pass. In a temporary copy, adding `#include <fstream>` to
-`indicators.cpp` should make the check fail and name the file and include.
+`architecture_boundary_check` rejects direct file and stream I/O headers
+in `indicators.cpp`, the CSV and indicator interface and its known calls in
+`atomic_output.cpp`, and CLI, test or benchmark source dependencies in
+`course_core`. On a temporary copy, adding `#include <fstream>` to
+`indicators.cpp` must fail CTest with the file and header in the diagnostic.
+Run it after configuring the build with tests enabled.
+
+~~~sh
+ctest --test-dir build -C Release -R '^architecture_boundary_check$' \
+  --output-on-failure --no-tests=error
+~~~
+
+The check reads CMake target sources and direct C++ include directives.
+Review of transitive headers and indirect calls remains a separate task.
 
 ### Build the CLI from the core sources
 
@@ -61,8 +67,6 @@ The export omits the test, benchmark, documentation and dependency archive
 directories. After compiling and linking, CI checks both algorithms
 against the 22-observation ECB reference using the verifier from the full
 checkout. The matrix also exercises the full build on three systems.
-Review the includes and function signatures to check source-level
-boundaries inside `course_core`.
 
 ~~~sh
 probe=$(mktemp -d)

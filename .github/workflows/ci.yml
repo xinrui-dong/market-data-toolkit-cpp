@@ -147,9 +147,38 @@ jobs:
         with:
           path: build/docs/html
 
+  sanitizers:
+    name: Ubuntu - ASan and UBSan
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    permissions:
+      contents: read
+    env:
+      ASAN_OPTIONS: detect_leaks=1:halt_on_error=1
+      UBSAN_OPTIONS: halt_on_error=1:print_stacktrace=1
+    steps:
+      - name: Check out source
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - name: Configure instrumented Debug build
+        run: |
+          clang++ --version
+          cmake -S . -B build-sanitizers -G 'Unix Makefiles' \
+            -DCMAKE_BUILD_TYPE=Debug -DCMAKE_CXX_COMPILER=clang++ \
+            -DCOURSE_BUILD_BENCHMARKS=OFF -DCOURSE_BUILD_DOCS=OFF \
+            '-DCMAKE_CXX_FLAGS=-fsanitize=address,undefined -fno-omit-frame-pointer -fno-sanitize-recover=all'
+
+      - name: Build instrumented targets
+        run: cmake --build build-sanitizers --config Debug --parallel 2
+
+      - name: Run instrumented tests
+        run: ctest --test-dir build-sanitizers -C Debug --output-on-failure --no-tests=error
+
   deploy-pages:
     name: Publish Doxygen to GitHub Pages
-    needs: build-checks
+    needs: [build-checks, sanitizers]
     if: >-
       vars.ENABLE_PAGES == 'true' &&
       github.ref == format('refs/heads/{0}', github.event.repository.default_branch) &&

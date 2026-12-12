@@ -28,10 +28,11 @@ separately for the final project.
 | --- | --- |
 | Build | Configure and build a C++17 Release configuration with CMake and bundled dependencies. |
 | Core build | On Ubuntu, compile the CLI from a fresh export of the core sources and run the ECB reference verification against that executable. |
-| CTest | Run discovered doctest cases plus command-line, reference-data, benchmark-validator and documentation-validator checks. CTest treats an empty test set as an error. |
+| CTest | Run doctest cases, the direct source-boundary check, CLI checks, the real-data reference and output validators. CTest treats an empty test set as an error. |
+| Sanitizers | Run CTest on an Ubuntu Clang Debug build with AddressSanitizer and UndefinedBehaviorSanitizer. An instrumented test or a sanitizer report can fail the job. |
 | ECB | Run `Check the real EUR/USD example` separately. The same calculation is also covered by `real_market_example` in CTest. |
 | Bench | Run `run_benchmarks` and validate the resulting JSON. |
-| Docs | Run `docs` to generate Doxygen HTML and check local links, anchors and embedded assets. The main-branch Pages job publishes after all three platform jobs pass. |
+| Docs | Run `docs` to generate Doxygen HTML and check local links, anchors and embedded assets. Pages publishes after the Release jobs and the sanitizer job pass. |
 
 The benchmark calibration minimum is 0.20 seconds on Windows and 0.02
 seconds elsewhere. Windows CI recorded a zero CPU time in a short repetition.
@@ -57,8 +58,9 @@ still rejects zero or malformed timings.
 | NFR-02 | Check numerical results against known values and a separate implementation. The ECB fixture has 22 observations and both C++ outputs must agree with the Decimal reference within the stated tolerance. | [Reference checker](https://github.com/xinrui-dong/market-data-toolkit-cpp/blob/v0.3.4/scripts/check_market_example.py#L53-L95) and [numerical stress cases](https://github.com/xinrui-dong/market-data-toolkit-cpp/blob/v0.3.4/tests/test_core.cpp#L212-L278). | CTest, ECB |
 | NFR-03 | The default rolling SMA takes `O(N)` total work and `O(W)` extra queue space. Compare it with direct recomputation on identical workloads. | [Complexity argument and timing scope](algorithms.md) and [benchmark implementation](https://github.com/xinrui-dong/market-data-toolkit-cpp/blob/v0.3.4/benchmarks/benchmark_core.cpp). Complexity follows from the queue operations. The benchmark measures the comparison on sampled workloads. | Bench |
 | NFR-04 | Run both methods on 42 configured workloads with three raw repetitions per workload by default. Reject missing, duplicate, zero or malformed measurements. | `benchmark_json_validation` and the [actual benchmark-output validator](https://github.com/xinrui-dong/market-data-toolkit-cpp/blob/v0.3.4/cmake/check_benchmark.cmake). Valid output includes 126 raw records plus aggregate rows. | CTest, Bench |
-| NFR-05 | A clean checkout builds and runs on Linux, macOS and Windows with the documented toolchains. Verify pinned dependency archives before use. The core-source export also builds and passes the ECB check on Ubuntu. | [CMake dependency declarations](https://github.com/xinrui-dong/market-data-toolkit-cpp/blob/v0.3.4/CMakeLists.txt#L30-L81), [platform commands](platforms.md) and the [reduced-source build](data-flow.md). | Build, Core build, CTest |
+| NFR-05 | A clean checkout builds and runs on Linux, macOS and Windows with the documented toolchains. Verify pinned dependency archives before use. The core-source export also builds and passes the ECB check on Ubuntu. | [CMake dependency declarations](https://github.com/xinrui-dong/market-data-toolkit-cpp/blob/v0.3.4/CMakeLists.txt#L30-L81), [platform commands](platforms.md) and the [reduced-source build](data-flow.md). | Build, Core build, CTest, Sanitizers |
 | NFR-06 | Generate browsable API documentation. Missing local files, HTML anchors and files referenced by embedded objects must fail verification. | `documentation_link_validation` and generated HTML verification from the `docs` target. The [SVG validation task](documentation-validation-change.md) gives the regression cases and expected exit statuses. | CTest, Docs |
+| NFR-07 | Keep direct CLI, test and benchmark dependencies out of `course_core`. Keep direct file and stream I/O out of the indicator implementation and CSV/indicator operations out of the file replacement implementation. | [Source boundary acceptance criteria](data-flow.md) and `architecture_boundary_check`. | CTest |
 
 The [project overview](final-project.md) explains how changes were reviewed
 using these checks. The [benchmark results](benchmark-results.md) separate
