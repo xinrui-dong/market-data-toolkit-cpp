@@ -20,9 +20,18 @@ an empty diagram.
 | An object points to an external URL. | The checker skips the reference under the existing external URL policy. Ordinary `data` attributes on other elements are outside this check. |
 | The regular documentation build runs with the SVG available. | The `docs` target generates navigable HTML and passes validation. The existing local file and anchor tests still pass. |
 
-The change is scoped to the HTML checker, its tests and the review
-documentation. Apply the existing local-file rules to `object[data]` so URL
-resolution, reporting and exit status match those of `href` and `src`.
+## Implementation boundaries for Codex
+
+The acceptance criteria above and the first two SVG regression tests were
+committed in [de479f3](https://github.com/xinrui-dong/market-data-toolkit-cpp/commit/de479f36ac652fe626bc18f10c26acffb058b83f)
+before the checker fix in [db2db35](https://github.com/xinrui-dong/market-data-toolkit-cpp/commit/db2db35e3d97a8dfdd6cd65514ad6b3a753c2609).
+This section records the implementation boundaries added for final review
+after the fix. The implementation changes belong in `scripts/check_docs.py`
+and `tests/test_docs_validation.py`. The review documents record the evidence.
+Reuse the existing reference-resolution and error-reporting path for
+`object[data]`. Keep the C++ application, benchmark settings, workflow and
+existing `href` and `src` checks intact. The same rule must apply to local
+object references with any filename.
 
 ## How to check the change
 

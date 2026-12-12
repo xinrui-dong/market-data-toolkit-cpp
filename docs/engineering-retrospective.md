@@ -38,6 +38,29 @@ was missing. The diagnostic identified `md_docs_2data-flow.html` and
 [Baseline parser](https://github.com/xinrui-dong/market-data-toolkit-cpp/blob/90929c9d7aa08a96070b4de01bbbfb7ef105cae9/scripts/check_docs.py#L19-L26) ·
 [Change brief and verification commands](documentation-validation-change.md)
 
+## What the SVG review checked
+
+Codex implemented the checker change and executed the fixture and artifact
+checks. The artifact came from a previous Ubuntu run and provided an input
+independent of the new test fixtures. The review of the
+[checker diff](https://github.com/xinrui-dong/market-data-toolkit-cpp/commit/db2db35e3d97a8dfdd6cd65514ad6b3a753c2609)
+verified that its single changed condition adds `object[data]` to the
+references passed to the existing validator. The condition depends on the
+tag and attribute names, and location, URL and exit handling use the same
+code as before. A local spot check used `figures/price%20report.svg` and
+produced the expected exit statuses with the file present and absent.
+The follow-up test `test_encoded_non_default_svg_object_filename` keeps
+both outcomes in the CTest suite via `documentation_link_validation`.
+The C++ sources, dependencies, benchmark configuration and CI workflow
+were outside this change. The
+[review run](https://github.com/xinrui-dong/market-data-toolkit-cpp/actions/runs/48656082413)
+verified the implementation on clean Ubuntu, macOS and Windows runners.
+
+The [build dependency check](data-flow.md) records the additional local
+reduced-source build. It demonstrates that the CLI can run from that source
+subset. A source-level architecture rule enforced in CI would be a
+separate change. This review focused on the observed documentation failure.
+
 ## Review checklist for future changes
 
 1. Write a representative input, expected result and allowed scope before

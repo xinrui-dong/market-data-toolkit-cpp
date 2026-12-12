@@ -68,6 +68,18 @@ class DocsValidationTests(unittest.TestCase):
             result.stderr,
         )
 
+    def test_encoded_non_default_svg_object_filename(self):
+        self.write("index.html", '<object data="figures/price%20report.svg"></object>')
+        asset = self.write("figures/price report.svg", '<svg xmlns="http://www.w3.org/2000/svg"/>')
+        command = [sys.executable, str(SCRIPTS / "check_docs.py"), str(self.root)]
+        present = subprocess.run(command, capture_output=True, text=True, check=False)
+        self.assertEqual(present.returncode, 0, present.stderr)
+        self.assertIn("1 local references", present.stdout)
+        asset.unlink()
+        missing = subprocess.run(command, capture_output=True, text=True, check=False)
+        self.assertEqual(missing.returncode, 1, missing.stderr)
+        self.assertIn("missing local file figures/price report.svg", missing.stderr)
+
     def test_missing_same_page_and_other_page_anchors(self):
         self.write("index.html", '<a href="#missing">bad</a><a href="api.html#missing">bad</a>')
         self.write("api.html", '<p id="present"></p>')

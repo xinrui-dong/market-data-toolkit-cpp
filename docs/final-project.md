@@ -6,10 +6,11 @@ price changes and a trailing average. The output keeps the observation date
 beside each result so an analyst can trace it back to the input row.
 
 For review, start with the [requirements and test matrix](technical-specification.md).
-The [SVG validation task](documentation-validation-change.md) gives a
-concrete example of specifying a change before implementation. The
-[engineering retrospective](engineering-retrospective.md) traces that
-change and a Windows CI failure from discovery to verification.
+The [SVG validation task](documentation-validation-change.md) links the
+acceptance criteria and first failing tests recorded before the fix, and
+marks the implementation notes added for final review.
+The [engineering retrospective](engineering-retrospective.md) traces
+that change and a Windows CI failure from discovery to verification.
 
 | Course criterion | Where to find the evidence |
 | --- | --- |
@@ -118,8 +119,10 @@ ctest --test-dir build -C Release --output-on-failure --no-tests=error
 ~~~
 
 The [platform guide](platforms.md) gives the equivalent Windows commands.
-The [final-project baseline run for `90929c9`](https://github.com/xinrui-dong/market-data-toolkit-cpp/actions/runs/48571787216)
-records three successful platform jobs and the documentation deployment.
-For a revision, open its commit checks for the corresponding run.
+Use the [main-branch verification runs](https://github.com/xinrui-dong/market-data-toolkit-cpp/actions/workflows/ci.yml?query=branch%3Amain)
+to find the run for the same commit as this overview. The workflow records
+three platform jobs and the documentation deployment. The
+[published Doxygen site](https://xinrui-dong.github.io/market-data-toolkit-cpp/)
+serves the most recent successful deployment.
 The [original homework run](https://github.com/xinrui-dong/market-data-toolkit-cpp/actions/runs/39160715734)
 belongs to the separate `v0.3.4` release.
